@@ -6,11 +6,11 @@
   <meta name="description" content="Capstone project by Keith: Kupita, a digital forensic triage of Android forensic artifacts using Autopsy, ALEAPP, pandas, and Isolation Forest. December 2026.">
   <meta name="author" content="Keith">
   <title>Kupita — Keith, Nov 2026</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -309,14 +309,14 @@
 
         <div class="figure-grid-2">
           <figure>
-            <img src="assets/score_distribution.png" width="1200" height="700" alt="Histogram of final triage scores on synthetic demo data. Most artifacts score below 40, with a median of 15.2 marked by a dashed line. A long right tail reaches past 100 because of rule boosts.">
+            <img src="score_distribution.png" width="1200" height="700" alt="Histogram of final triage scores on synthetic demo data. Most artifacts score below 40, with a median of 15.2 marked by a dashed line. A long right tail reaches past 100 because of rule boosts.">
             <figcaption>
               <strong>Synthetic demonstration data — not from a real device</strong>
               Distribution of final scores (Isolation Forest 0–100 plus rule boosts) across 673 synthetic artifacts. Median is 15.2. A small tail exceeds 100 where several rules fired at once.
             </figcaption>
           </figure>
           <figure>
-            <img src="assets/top_artifact_types.png" width="1200" height="700" alt="Bar chart of artifact types in the top 20 synthetic rows: 13 messages, 4 deleted files, and one each of call logs, location, and installed apps.">
+            <img src="top_artifact_types.png" width="1200" height="700" alt="Bar chart of artifact types in the top 20 synthetic rows: 13 messages, 4 deleted files, and one each of call logs, location, and installed apps.">
             <figcaption>
               <strong>Synthetic demonstration data — not from a real device</strong>
               Artifact types among the top 20 scored rows on the demo set: 13 messages, 4 deleted files, and one each of call logs, location, and installed apps.
@@ -325,7 +325,7 @@
         </div>
 
         <figure>
-          <img src="assets/flagged_timeline.png" width="1400" height="800" alt="Scatter timeline of the top 20 synthetic artifacts from early October through mid-November 2026, with a cluster of high scores in mid-November.">
+          <img src="flagged_timeline.png" width="1400" height="800" alt="Scatter timeline of the top 20 synthetic artifacts from early October through mid-November 2026, with a cluster of high scores in mid-November.">
           <figcaption>
             <strong>Synthetic demonstration data — not from a real device</strong>
             Timeline of the top 20 scored artifacts (timestamp in UTC). On this demo set, a few deleted-file points appear earlier in October, and the highest scores cluster in mid-November 2026. This is a property of the generator, not of a real investigation.
@@ -678,6 +678,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="main.js"></script>
 </body>
 </html>
