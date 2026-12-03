@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Capstone project by Keith: Kupita, a digital forensic triage of Android forensic artifacts using Autopsy, ALEAPP, pandas, and Isolation Forest. December 2026.">
+  <meta name="author" content="Keith">
+  <title>Kupita — Keith, Nov 2026</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#top">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="6" fill="#0b0f14"></rect>
+          <rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#2ec9a6" stroke-width="1.5"></rect>
+          <path d="M16 6.5l8 3.2v6.4c0 5.2-3.4 8.7-8 10.4-4.6-1.7-8-5.2-8-10.4V9.7l8-3.2z" fill="#161c24" stroke="#2ec9a6" stroke-width="1.4"></path>
+          <path d="M12.2 16.1l2.4 2.4 5.2-5.4" fill="none" stroke="#e8b86d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="wordmark-text">
+          <span class="wordmark-title">Digital Forensics Triage</span>
+          <span class="wordmark-sub">Capstone 2026</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#problem">Problem</a></li>
+          <li><a href="#approach">Approach</a></li>
+          <li><a href="#lab">Lab</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#scoring">Scoring</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#ethics">Ethics</a></li>
+          <li><a href="#limitations">Limits</a></li>
+          <li><a href="#timeline">Timeline</a></li>
+          <li><a href="#log">Log</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Academic capstone · Public practice data only</p>
+          <h1>Kupita</h1>
+          <p class="pitch">Kupita is a digital forensic triage of Android forensic artifacts: a ranked, explainable shortlist of unusual mobile artifacts — extracted with Autopsy and ALEAPP, merged in pandas, and scored with Isolation Forest plus transparent rule boosts.</p>
+          <ul class="hero-meta">
+            <li><span>Student</span><strong>Keith</strong></li>
+            <li><span>Program</span><strong>B.S. Computer Technology: Homeland Security</strong></li>
+            <li><span>Graduation</span><strong>December 2026</strong></li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#results">View demo results</a>
+            <a class="btn btn-ghost" href="#approach">See the pipeline</a>
+          </div>
+        </div>
+        <aside class="hero-panel" aria-label="Synthetic demo snapshot">
+          <div class="panel-head">
+            <h2>Demo snapshot</h2>
+            <span class="badge badge-amber">Synthetic data</span>
+          </div>
+          <div class="panel-body">
+            <div class="stat-grid">
+              <div class="stat"><b>673</b><span>artifacts in the merged table</span></div>
+              <div class="stat"><b>0–129.75</b><span>final score range</span></div>
+              <div class="stat"><b>15.2</b><span>median final score</span></div>
+              <div class="stat"><b>Top 20</b><span>hand-check shortlist size</span></div>
+            </div>
+            <p class="panel-note">Figures and counts on this page come from bundled <strong>SYNTHETIC</strong> Autopsy/ALEAPP-style exports, not from a real device image. Results from a public practice image will be added later.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="problem">
+      <div class="wrap">
+        <p class="section-kicker">01 — The problem</p>
+        <h2>Examiners are drowning in mobile artifacts</h2>
+        <p class="section-intro">A single Android extraction can produce hundreds or thousands of messages, calls, app installs, location fixes, browser hits, and deleted remnants. An investigator still has to decide what to read first. Manual paging through Autopsy’s results tree is slow, and a spreadsheet dump has no ranking.</p>
+        <div class="two-col">
+          <article class="card">
+            <h3>Why triage matters</h3>
+            <p>In a homeland-security or investigative setting, time is limited. A shortlist of unusual items — deleted messages, late-night bursts, apps installed just before collection, locations far from usual places — helps an examiner start in the right neighborhood without pretending the computer has found “evidence of a crime.”</p>
+          </article>
+          <article class="card">
+            <h3>Project goal</h3>
+            <p>Turn Autopsy and ALEAPP CSV/TSV exports from a <em>public</em> Android practice image into one clean table, attach examiner-style features, and output a ranked CSV with a short English reason for every row. Unusual is not the same as relevant. A person still has to read the artifact.</p>
+          </article>
+        </div>
+        <div class="in-out">
+          <div class="card">
+            <h3>In scope</h3>
+            <ul>
+              <li>Android artifacts from public practice images (Josh Hickman, NIST CFReDS) or clearly labeled synthetic exports</li>
+              <li>Open-source tools: Autopsy, ALEAPP, Python, pandas, scikit-learn, matplotlib</li>
+              <li>Unsupervised scoring (Isolation Forest) plus configurable rule boosts</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Out of scope</h3>
+            <ul>
+              <li>Personal phones, classmate devices, or any unauthorized case data</li>
+              <li>A licensed or courtroom-validated forensic product</li>
+              <li>Automated accusations — the pipeline is a triage aid, not a finding of fact</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="approach">
+      <div class="wrap">
+        <p class="section-kicker">02 — Approach</p>
+        <h2>From image to ranked report</h2>
+        <p class="section-intro">The lab work happens in an isolated forensics VM. The Python toolkit then takes the exported tables and does the merge, feature, scoring, and chart steps reproducibly from <span class="mono">config.yaml</span>.</p>
+        <div class="pipeline" role="list">
+          <article class="pipeline-step" role="listitem">
+            <h3>Autopsy + ALEAPP</h3>
+            <p>Ingest a public Android image and parse messages, calls, apps, locations, deleted files, and browser history.</p>
+          </article>
+          <article class="pipeline-step" role="listitem">
+            <h3>CSV / TSV exports</h3>
+            <p>Save each artifact type to <span class="mono">data/raw/</span>. Column names vary by tool version; aliases live in config.</p>
+          </article>
+          <article class="pipeline-step" role="listitem">
+            <h3>pandas merge</h3>
+            <p><span class="mono">merge_artifacts.py</span> unifies every export into one schema: timestamp, type, source, description, and related fields.</p>
+          </article>
+          <article class="pipeline-step" role="listitem">
+            <h3>Feature building</h3>
+            <p><span class="mono">build_features.py</span> adds deleted, late-night, distance, recent install, rarity, and burst flags.</p>
+          </article>
+          <article class="pipeline-step" role="listitem">
+            <h3>Isolation Forest + rules</h3>
+            <p>An unsupervised model scores unusual rows; transparent boosts add points for examiner-relevant conditions.</p>
+          </article>
+          <article class="pipeline-step" role="listitem">
+            <h3>Ranked report</h3>
+            <p>A scored CSV with a short reason per artifact, plus charts of the score distribution, types, and timeline.</p>
+          </article>
+        </div>
+        <p class="pipeline-caption">Upstream of the first box, <span class="mono">hash_evidence.py</span> records MD5, SHA-1, and SHA-256 for chain of custody. Downstream, an examiner hand-checks the top 20 and can fill a blank <span class="mono">manual_review_label</span> column.</p>
+      </div>
+    </section>
+
+    <section class="section" id="lab">
+      <div class="wrap">
+        <p class="section-kicker">03 — Lab setup and tools</p>
+        <h2>An isolated workstation, then the Python layer</h2>
+        <p class="section-intro">Month 1 is lab hygiene: a Windows 10/11 (or Kali) guest in VirtualBox or VMware, a snapshot before tools or evidence are added, and a public image whose published hash is checked against the file actually downloaded.</p>
+        <div class="tool-grid">
+          <article class="tool">
+            <span class="tag">Environment</span>
+            <h3>VirtualBox or VMware</h3>
+            <p>Hosts the isolated forensics VM. A clean snapshot makes rollback cheap if an ingest or install goes wrong.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Environment</span>
+            <h3>Windows 10/11 guest</h3>
+            <p>Autopsy is most straightforward on Windows. Kali Linux is a reasonable alternative, with extra time budgeted for Autopsy on Linux.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Extraction</span>
+            <h3>Autopsy + The Sleuth Kit</h3>
+            <p>Open-source platform for ingesting the sample image and reviewing the results tree. The Sleuth Kit is the command-line engine underneath.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Extraction</span>
+            <h3>ALEAPP</h3>
+            <p>Android Logs, Events, And Plist Parser. Pulls messages, installs, and location data from mobile extractions; can run as an Autopsy module.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Inspection</span>
+            <h3>DB Browser for SQLite</h3>
+            <p>Most phone data (SMS, call logs, app databases) lives in SQLite. Useful when a CSV export needs a closer look at the source tables.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Scoring</span>
+            <h3>Python 3 + pandas</h3>
+            <p>Loads, cleans, and joins the exported artifacts into one table with shared fields such as timestamp, artifact type, and source.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Scoring</span>
+            <h3>scikit-learn</h3>
+            <p>Isolation Forest flags unusual activity without labeled training data. Rule weights stay in <span class="mono">config.yaml</span> so they can be tweaked after a hand check.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Reporting</span>
+            <h3>matplotlib</h3>
+            <p>Produces the score-distribution histogram, top artifact-type bars, and a timeline of the highest-scoring events.</p>
+          </article>
+          <article class="tool">
+            <span class="tag">Documentation</span>
+            <h3>Git and GitHub</h3>
+            <p>Dated commit history, a weekly log template, and a report outline. Screenshots capture each week’s milestone.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <p class="section-kicker">04 — Features explained</p>
+        <h2>What the model is allowed to notice</h2>
+        <p class="section-intro">Each feature is something an examiner already cares about. They are computed in <span class="mono">build_features.py</span> after timestamps are converted to a configured local time zone (default for the demo: America/Denver).</p>
+        <div class="feature-grid">
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M7 9h18v16H7z"></path><path d="M11 9V7h10v2"></path><path d="M13 15l6 6m0-6-6 6"></path>
+            </svg>
+            <h3>Deleted</h3>
+            <p>Recovered or deleted records often deserve a closer look. A deleted message gets a larger rule boost than other deleted artifacts, but deletion alone is never treated as proof of anything.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="16" cy="16" r="10"></circle><path d="M16 10v6l4 2"></path>
+            </svg>
+            <h3>Late night</h3>
+            <p>Activity during the configured late-night hours (by default 00:00–05:00 local). The flag is only as good as the time-zone assumption in config.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M16 5c-5 0-9 4-9 9 0 7 9 13 9 13s9-6 9-13c0-5-4-9-9-9z"></path><circle cx="16" cy="14" r="2.5"></circle>
+            </svg>
+            <h3>Distance from usual spots</h3>
+            <p>How far a GPS fix is, in kilometers, from the nearest configured home/work point. If usual locations are left empty, the script can derive clusters from the location artifacts themselves.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="8" y="6" width="16" height="20" rx="2"></rect><path d="M12 11h8M12 16h8M12 21h5"></path>
+            </svg>
+            <h3>Recent install</h3>
+            <p>An app whose install timestamp falls within a window of the latest event in the dataset (default: 14 days). A proxy for “installed close to collection time.”</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="11" cy="16" r="3"></circle><circle cx="21" cy="11" r="2"></circle><circle cx="22" cy="22" r="2"></circle><path d="M14 16h5M19.5 13v6"></path>
+            </svg>
+            <h3>Rarity</h3>
+            <p>Contact rarity is 1 / times seen (1.0 means the contact appears once). Type rarity flags uncommon artifact classes in the same way, so a rare type is not buried under thousands of routine messages.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M5 22l5-8 4 4 5-9 8 13"></path>
+            </svg>
+            <h3>Activity bursts</h3>
+            <p>How many events share the same local calendar hour. A burst (default threshold: 6) can mark a sudden cluster of messages or other activity worth reading as a group.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="scoring">
+      <div class="wrap">
+        <p class="section-kicker">05 — Scoring method</p>
+        <h2>Unsupervised anomaly scores, then honest boosts</h2>
+        <p class="section-intro">Isolation Forest fits well when a case has no labeled “relevant / not relevant” training set. It looks for rows that are easy to isolate in feature space. The raw anomaly score is scaled to 0–100. Configurable rules then add points so that conditions an examiner already treats as interesting are not left entirely to the model.</p>
+        <div class="score-split">
+          <div class="prose">
+            <h3>Isolation Forest</h3>
+            <p>Default settings in <span class="mono">config.yaml</span>: 200 trees, contamination 0.10 (expected fraction of unusual artifacts), and <span class="mono">random_state</span> 42 so a run can be reproduced. Feature columns fed to the model are deleted, late night, hour, day of week, distance, has-location, recently installed, contact rarity, type rarity, and burst count.</p>
+            <p class="formula">final_score = isolation_forest_score<sub>0–100</sub> + rule_boost</p>
+            <p>The final score may exceed 100 when several rules fire; that is intentional. Each row also gets a short English <em>reason</em> built from the factors that fired (for example, “Deleted message; late-night activity (01:00 local); Isolation Forest flagged as unusual”). After scoring, the top 20 are printed for a manual review. Isolation Forest is a triage aid, not an accusation.</p>
+            <h3>What a hand check is for</h3>
+            <p>The ranked CSV includes a blank <span class="mono">manual_review_label</span> column. The intended labels are things like <em>relevant</em>, <em>not relevant</em>, or <em>follow-up</em>. If the ranking does not make sense, boost weights or contamination can be tweaked and the scorer re-run. Those weights are heuristic, not learned from a labeled set.</p>
+          </div>
+          <aside class="score-aside">
+            <h3>Default rule boosts</h3>
+            <table class="boost-table">
+              <caption class="visually-hidden">Rule boost points from config.yaml</caption>
+              <thead>
+                <tr><th>Rule</th><th>Points</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Deleted message</td><td>+15</td></tr>
+                <tr><td>Any other deleted artifact</td><td>+8</td></tr>
+                <tr><td>Late-night activity</td><td>+8</td></tr>
+                <tr><td>Far from usual spots (&ge; 50 km)</td><td>+15</td></tr>
+                <tr><td>Recently installed app</td><td>+16</td></tr>
+                <tr><td>Rare contact (rarity &ge; 0.5)</td><td>+6</td></tr>
+                <tr><td>Activity burst (count &ge; 6)</td><td>+8</td></tr>
+              </tbody>
+            </table>
+            <p>These are the defaults shipped with the toolkit. They should be adjusted after the top-20 review on a real practice image, and the final weights cited in the report.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results">
+      <div class="wrap">
+        <p class="section-kicker">06 — Results</p>
+        <h2>Synthetic demonstration only</h2>
+        <div class="callout callout-warn">
+          <strong>Not real case results</strong>
+          <p>The charts and table below were generated from the toolkit’s bundled <span class="mono mono-nowrap">SYNTHETIC_*</span> Autopsy/ALEAPP-style exports — 673 rows of made-up demo data, not a Josh Hickman or NIST CFReDS image, and not a real device. They show that the pipeline runs and that the charts are captioned correctly. Rankings, score ranges, and type counts from a public practice image will replace or sit beside this section once that image has been extracted, merged, and scored.</p>
+        </div>
+
+        <div class="figure-grid-2">
+          <figure>
+            <img src="assets/score_distribution.png" width="1200" height="700" alt="Histogram of final triage scores on synthetic demo data. Most artifacts score below 40, with a median of 15.2 marked by a dashed line. A long right tail reaches past 100 because of rule boosts.">
+            <figcaption>
+              <strong>Synthetic demonstration data — not from a real device</strong>
+              Distribution of final scores (Isolation Forest 0–100 plus rule boosts) across 673 synthetic artifacts. Median is 15.2. A small tail exceeds 100 where several rules fired at once.
+            </figcaption>
+          </figure>
+          <figure>
+            <img src="assets/top_artifact_types.png" width="1200" height="700" alt="Bar chart of artifact types in the top 20 synthetic rows: 13 messages, 4 deleted files, and one each of call logs, location, and installed apps.">
+            <figcaption>
+              <strong>Synthetic demonstration data — not from a real device</strong>
+              Artifact types among the top 20 scored rows on the demo set: 13 messages, 4 deleted files, and one each of call logs, location, and installed apps.
+            </figcaption>
+          </figure>
+        </div>
+
+        <figure>
+          <img src="assets/flagged_timeline.png" width="1400" height="800" alt="Scatter timeline of the top 20 synthetic artifacts from early October through mid-November 2026, with a cluster of high scores in mid-November.">
+          <figcaption>
+            <strong>Synthetic demonstration data — not from a real device</strong>
+            Timeline of the top 20 scored artifacts (timestamp in UTC). On this demo set, a few deleted-file points appear earlier in October, and the highest scores cluster in mid-November 2026. This is a property of the generator, not of a real investigation.
+          </figcaption>
+        </figure>
+
+        <div class="table-wrap" style="margin-top: 1.5rem;">
+          <table class="data-table">
+            <caption>Sample of the top-ranked rows from <span class="mono">data/output/ranked_artifacts.csv</span> — SYNTHETIC demonstration data, not from a real device. Contact numbers and message text are invented. The full file has 673 rows.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Timestamp (UTC)</th>
+                <th scope="col">Type</th>
+                <th scope="col">Source</th>
+                <th scope="col">Description</th>
+                <th scope="col">IF</th>
+                <th scope="col">Boost</th>
+                <th scope="col">Final</th>
+                <th scope="col">Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td class="mono">2026-11-13 08:32</td>
+                <td><span class="type-pill">messages</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">Delete this after you read it.</td>
+                <td class="mono">98.75</td>
+                <td class="mono">+31</td>
+                <td class="score-cell">129.75</td>
+                <td class="reason-cell">Deleted message; late-night activity (01:00 local); activity burst (12 events in the same hour); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td class="mono">2026-11-12 09:47</td>
+                <td><span class="type-pill">messages</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">Change of plan. Same locker. Don’t text back.</td>
+                <td class="mono">95.60</td>
+                <td class="mono">+23</td>
+                <td class="score-cell">118.60</td>
+                <td class="reason-cell">Deleted message; late-night activity (02:00 local); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td class="mono">2026-11-12 09:51</td>
+                <td><span class="type-pill">deleted_files</span></td>
+                <td>Autopsy</td>
+                <td class="desc-cell">note_to_self.txt (/storage/emulated/0/Documents/note_to_self.txt)</td>
+                <td class="mono">100.00</td>
+                <td class="mono">+16</td>
+                <td class="score-cell">116.00</td>
+                <td class="reason-cell">Deleted artifact; late-night activity (02:00 local); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td class="mono">2026-11-12 09:52</td>
+                <td><span class="type-pill">deleted_files</span></td>
+                <td>Autopsy</td>
+                <td class="desc-cell">passwords.db (/storage/emulated/0/Documents/passwords.db)</td>
+                <td class="mono">100.00</td>
+                <td class="mono">+16</td>
+                <td class="score-cell">116.00</td>
+                <td class="reason-cell">Deleted artifact; late-night activity (02:00 local); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td class="mono">2026-11-10 10:15</td>
+                <td><span class="type-pill">location</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">Unknown (far from usual spots)</td>
+                <td class="mono">87.83</td>
+                <td class="mono">+23</td>
+                <td class="score-cell">110.83</td>
+                <td class="reason-cell">Late-night activity (03:00 local); 2619 km from Home; Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td class="mono">2026-11-11 08:15</td>
+                <td><span class="type-pill">installed_apps</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">Secure Cleaner (com.example.securewipe)</td>
+                <td class="mono">84.45</td>
+                <td class="mono">+24</td>
+                <td class="score-cell">108.45</td>
+                <td class="reason-cell">Late-night activity (01:00 local); recently installed app (com.example.securewipe); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td class="mono">2026-11-13 08:12</td>
+                <td><span class="type-pill">messages</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">You up?</td>
+                <td class="mono">79.31</td>
+                <td class="mono">+16</td>
+                <td class="score-cell">95.31</td>
+                <td class="reason-cell">Late-night activity (01:00 local); activity burst (12 events in the same hour); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td class="mono">2026-11-13 08:16</td>
+                <td><span class="type-pill">messages</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">Don’t tell anyone about the transfer yet.</td>
+                <td class="mono">79.31</td>
+                <td class="mono">+16</td>
+                <td class="score-cell">95.31</td>
+                <td class="reason-cell">Late-night activity (01:00 local); activity burst (12 events in the same hour); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td class="mono">2026-11-13 08:20</td>
+                <td><span class="type-pill">messages</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">I’ll explain tomorrow.</td>
+                <td class="mono">79.31</td>
+                <td class="mono">+16</td>
+                <td class="score-cell">95.31</td>
+                <td class="reason-cell">Late-night activity (01:00 local); activity burst (12 events in the same hour); Isolation Forest flagged as unusual</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td class="mono">2026-11-13 08:24</td>
+                <td><span class="type-pill">messages</span></td>
+                <td>ALEAPP</td>
+                <td class="desc-cell">Use the other number from now on.</td>
+                <td class="mono">79.31</td>
+                <td class="mono">+16</td>
+                <td class="score-cell">95.31</td>
+                <td class="reason-cell">Late-night activity (01:00 local); activity burst (12 events in the same hour); Isolation Forest flagged as unusual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="pipeline-caption" style="margin-top:1rem;">On this synthetic set the merged table also contains 431 messages, 176 location fixes, 41 call logs, 11 installed apps, 10 browser-history rows, and 4 deleted files. Those counts will change — and must be re-reported — when a public image is processed.</p>
+      </div>
+    </section>
+
+    <section class="section" id="ethics">
+      <div class="wrap">
+        <p class="section-kicker">07 — Ethics and chain of custody</p>
+        <h2>Public sample images only</h2>
+        <p class="section-intro">This is coursework and demonstration code. It is not a licensed forensic tool. It must not be run against a personal phone, a classmate’s device, or any real case data the operator is not authorized to handle.</p>
+        <div class="two-col">
+          <article class="card">
+            <h3>Approved data sources</h3>
+            <p>Practice images commonly used in classes, such as Josh Hickman’s public Android images and mobile sets from <a href="https://www.cfreds.nist.gov/" rel="noopener noreferrer">NIST CFReDS</a>. The repository also ships clearly labeled <span class="mono mono-nowrap">SYNTHETIC_*</span> exports so the pipeline can be rehearsed before Autopsy finishes a real (public) image. Do not publish personal data, even accidentally, in the GitHub repo.</p>
+          </article>
+          <article class="card">
+            <h3>Hashing and custody</h3>
+            <p><span class="mono">hash_evidence.py</span> writes a timestamped row to <span class="mono">logs/chain_of_custody.csv</span> with MD5, SHA-1, SHA-256, file size, examiner name, and an optional comparison to a published hash. Record the published digest, then hash the file you actually downloaded, and keep that log with the report.</p>
+          </article>
+        </div>
+        <div class="callout callout-warn" style="margin-top:1.25rem;">
+          <strong>Demo hash only</strong>
+          <p>The chain-of-custody file currently in the repo is a demo hash of a tiny synthetic placeholder, not a record of a practice image. Replace it when you hash the public image you actually use.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="limitations">
+      <div class="wrap">
+        <p class="section-kicker">08 — Limitations and future work</p>
+        <h2>What this toolkit does not claim</h2>
+        <div class="two-col">
+          <article class="card">
+            <h3>Limitations</h3>
+            <p>Isolation Forest has no notion of legal relevance: unusual is not incriminating, and a “normal” message can still matter. Feature quality depends on export quality (missing timestamps, inconsistent column names). Late-night and distance features inherit the time-zone and home/work assumptions in config. A single public image is not a representative sample of casework. Rule weights are hand-tuned heuristics. The tool does not replace Autopsy, ALEAPP, or examiner judgment.</p>
+          </article>
+          <article class="card">
+            <h3>Future work</h3>
+            <p>Multi-device cases (phone plus tablet or cloud, or Android plus iOS via iLEAPP). An optional supervised model once an examiner has labeled a top-20 set (Random Forest or logistic regression). Richer features such as message-length outliers or app-permission changes. A dashboard (for example Splunk) of flagged rows. Packaging the scripts so a classmate can point them at a new export folder with less configuration.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="timeline">
+      <div class="wrap">
+        <p class="section-kicker">09 — Four-month plan</p>
+        <h2>16 September through 16 November 2026</h2>
+        <p class="section-intro">A schedule ending around November 16. If the real due date differs, stretch or compress from this skeleton. The biggest risk is Month 2: clean Autopsy exports often take longer than expected. If that runs over, cut chart polish in Month 4 rather than the scoring work.</p>
+        <div class="timeline">
+          <article class="week">
+            <p class="week-dates">Month 1 · September</p>
+            <h3>Lab setup and data</h3>
+            <ul>
+              <li>Build the Windows 10/11 forensics VM and take a snapshot</li>
+              <li>Install Autopsy, ALEAPP, Python 3, and DB Browser for SQLite</li>
+              <li>Download a public Android image and record its hash</li>
+              <li>Create the GitHub repo and start the monthly log</li>
+            </ul>
+            <p class="milestone">Milestone: Autopsy open with the case created.</p>
+          </article>
+          <article class="week">
+            <p class="week-dates">Month 2 · October</p>
+            <h3>Extraction and parsing</h3>
+            <ul>
+              <li>Run Autopsy ingest modules and ALEAPP against the image</li>
+              <li>Export key artifacts to CSV or TSV</li>
+              <li>Merge them with <span class="mono">merge_artifacts.py</span> into one clean table</li>
+            </ul>
+            <p class="milestone">Milestone: Autopsy results tree and the merged table.</p>
+          </article>
+          <article class="week">
+            <p class="week-dates">Month 3 · November 1–9</p>
+            <h3>The AI scoring layer</h3>
+            <ul>
+              <li>Turn each artifact into features</li>
+              <li>Score with Isolation Forest and rule boosts</li>
+              <li>Write the ranked CSV with a short reason for each row</li>
+              <li>Hand-check the top 20 and tweak scoring if needed</li>
+            </ul>
+            <p class="milestone">Milestone: terminal or notebook showing the ranked list.</p>
+          </article>
+          <article class="week">
+            <p class="week-dates">Month 4 · November 10–16</p>
+            <h3>Report and presentation</h3>
+            <ul>
+              <li>Make two or three matplotlib charts</li>
+              <li>Write the report: problem, methodology, results, limitations, future work</li>
+              <li>Build the slides, clean up the README, make the final commit</li>
+              <li>Practice the demo once from start to finish</li>
+            </ul>
+            <p class="milestone">Milestone: report, slides, and a rehearsed pipeline demo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="log">
+      <div class="wrap">
+        <p class="section-kicker">10 — Monthly log</p>
+        <h2>Project log</h2>
+        <p class="section-intro">This is the monthly project log. Replace every “TBD” with facts from the lab; do not invent hours, hashes, or commit IDs.</p>
+        <div class="table-wrap">
+          <table class="data-table log-table">
+            <caption>Monthly log — status, hours, evidence, and commit hashes are intentionally blank until they are recorded.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Dates</th>
+                <th scope="col">Planned milestone</th>
+                <th scope="col">Status</th>
+                <th scope="col">Hours</th>
+                <th scope="col">Evidence / hash</th>
+                <th scope="col">Commit(s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>September, 2026</td>
+                <td>Lab setup, public image, repo, log started</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>October, 2026</td>
+                <td>Ingest, CSV exports, merged table</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>November 1–9, 2026</td>
+                <td>Features, Isolation Forest, top-20 review</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>November 10–16, 2026</td>
+                <td>Charts, report, slides, final commit, demo rehearsal</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+                <td class="placeholder">TBD</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="links">
+      <div class="wrap">
+        <p class="section-kicker">11 — Project links</p>
+        <h2>Repository, report, and slides</h2>
+        <p class="section-intro">Items with a dashed amber box are still placeholders. The GitHub link is filled in; add the report and slides URLs when those files are ready.</p>
+        <ul class="link-list">
+          <li>
+            <strong>GitHub repository</strong>
+            <a class="filled-link" href="https://github.com/CyberMarv/Kupita/blob/main/kupita.html" rel="noopener noreferrer">https://github.com/CyberMarv/Kupita/blob/main/kupita.html</a>
+            <span>This link opens the HTML file in GitHub’s source viewer, not a rendered website. For a public site, enable GitHub Pages and put <span class="mono">index.html</span> plus the <span class="mono">css/</span>, <span class="mono">js/</span>, and <span class="mono">assets/</span> folders at the repository root.</span>
+          </li>
+          <li>
+            <strong>Final report</strong>
+            <span class="placeholder-box">[TODO: link to the report PDF or document]</span>
+            <span>Write the report from the outline in <span class="mono">docs/report_outline.md</span>. Link the finished file once it exists.</span>
+          </li>
+          <li>
+            <strong>Presentation slides</strong>
+            <span class="placeholder-box">[TODO: link to the slides]</span>
+            <span>Month 4 deliverable. Add the Canva or slides link when the deck is ready.</span>
+          </li>
+          <li>
+            <strong>Reference tools and data (public)</strong>
+            <span>
+              <a href="https://www.autopsy.com/download/" rel="noopener noreferrer">Autopsy</a> ·
+              <a href="https://github.com/abrignoni/ALEAPP" rel="noopener noreferrer">ALEAPP</a> ·
+              <a href="https://www.cfreds.nist.gov/" rel="noopener noreferrer">NIST CFReDS</a> ·
+              <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html" rel="noopener noreferrer">scikit-learn Isolation Forest</a>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap about-grid">
+        <div>
+          <p class="section-kicker">12 — About</p>
+          <h2>Keith</h2>
+          <p class="section-intro">Bachelor’s in Computer Technology, Homeland Security track. Expected graduation December 2026. This site describes a student capstone: an AI-assisted triage workflow for Android forensic artifacts, built with open-source tools and public or synthetic practice data.</p>
+          <p>Status: coursework / demonstration. Not a licensed forensic tool and not a finding of fact.</p>
+        </div>
+        <div class="card">
+          <h3>Contact</h3>
+          <p>Email: <a class="filled-link" href="mailto:treyliburd03@gmail.com">treyliburd03@gmail.com</a></p>
+          <p style="margin-bottom:0;">GitHub: <a class="filled-link" href="https://github.com/CyberMarv/Kupita/blob/main/kupita.html" rel="noopener noreferrer">https://github.com/CyberMarv/Kupita/blob/main/kupita.html</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Keith. Academic capstone site for Digital Forensics Triage of Android Forensic Artifacts. Charts and ranked rows shown here are synthetic demonstration data. Source: <a class="filled-link" href="https://github.com/CyberMarv/Kupita/blob/main/kupita.html" rel="noopener noreferrer">https://github.com/CyberMarv/Kupita/blob/main/kupita.html</a></p>
+      <p>Public practice images only. Unusual is not the same as relevant.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

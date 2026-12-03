@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Triage mark">
+  <rect width="32" height="32" rx="6" fill="#0b0f14"/>
+  <rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#2ec9a6" stroke-width="1.5"/>
+  <path d="M16 6.5l8 3.2v6.4c0 5.2-3.4 8.7-8 10.4-4.6-1.7-8-5.2-8-10.4V9.7l8-3.2z" fill="#161c24" stroke="#2ec9a6" stroke-width="1.4"/>
+  <path d="M12.2 16.1l2.4 2.4 5.2-5.4" fill="none" stroke="#e8b86d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
